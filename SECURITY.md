@@ -28,7 +28,8 @@ A selector that stops working, or an item that reappears after a Jira update, is
 
 ## What the script does and does not do
 
-- **No network requests.** The script never calls `fetch`, `XMLHttpRequest` or any external service.
+- **The script's own code sends nothing.** It never calls `fetch`, `XMLHttpRequest`, `GM_xmlhttpRequest` or any external service.
+- **Requests made on its behalf:** Tampermonkey contacts GitHub for update checks and the icon, and the optional auto-load tweak makes Jira load more comments. See [Privacy in the README](README.md#privacy).
 - **No data collection.** The only thing it stores is your on/off choices, in Tampermonkey's own storage in your browser.
 - **Hides, never deletes.** Matching elements get a `data-jira-cleanup` attribute and are hidden with CSS. Nothing is removed from the page or from Jira.
 - **One automatic action.** The optional `autoLoadComments` tweak clicks the "Show more comments" button for you. It clicks nothing else.

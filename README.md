@@ -80,9 +80,11 @@ Read these before installing. Most are true of any userscript, not just this one
 
 ### Privacy
 
-- The script makes **no network requests** and collects no data.
-- The only thing it stores is your on/off choices, in Tampermonkey's storage in your browser.
-- The script icon is served from this repo, so installing makes no request to any third party.
+- **The script's own code sends nothing.** It has no `fetch`, `XMLHttpRequest` or `GM_xmlhttpRequest` calls and collects no data.
+- **It stores only your on/off choices**, in Tampermonkey's storage in your browser.
+- **Tampermonkey contacts GitHub** for update checks (about once a day) and to load the script icon. GitHub sees your IP address and that you use this script, as with any script installed from GitHub. Turning off auto-updates stops the update checks.
+- **Auto-load comments makes Jira load more comments**, by clicking "Show more comments" for you. That is the same request Jira sends when you click it yourself. Turn the tweak off if you don't want it.
+- **Nothing goes to any other third party.** The icon is served from this repo, not an outside favicon service.
 
 ## When something reappears
 
