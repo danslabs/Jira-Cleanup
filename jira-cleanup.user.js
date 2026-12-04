@@ -6,8 +6,8 @@
 // @author       Vibe coded by Dan
 // @match        https://*.atlassian.net/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=atlassian.net
-// @updateURL    https://raw.githubusercontent.com/danslabs/jira-cleanup/main/jira-cleanup.user.js
-// @downloadURL  https://raw.githubusercontent.com/danslabs/jira-cleanup/main/jira-cleanup.user.js
+// @updateURL    https://raw.githubusercontent.com/danslabs/Jira-Cleanup/main/jira-cleanup.user.js
+// @downloadURL  https://raw.githubusercontent.com/danslabs/Jira-Cleanup/main/jira-cleanup.user.js
 // @run-at       document-start
 // @grant        GM_getValue
 // @grant        GM_setValue
