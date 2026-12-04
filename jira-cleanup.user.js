@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Jira Cleanup
-// @namespace    http://tampermonkey.net/
+// @namespace    https://github.com/danslabs
 // @version      2026-12-04.5
 // @description  Hides clutter on Jira Cloud issue pages: Agents, Automation (lightning bolt) and Improve Task buttons, Tempo panel and Worklogs tab, Agent sessions, CucumberStudio field, Slack tab, and the Development / Tempo / Structure / Slack / BigPicture sidebar groups. Optionally moves the status button up into the top row once the buttons beside it are hidden, and auto-loads more comments as you scroll (infinite scroll). Every item can be switched on or off from the Tampermonkey menu (saved per browser), with defaults in the settings object. Uses data-testid attributes and heading text rather than generated class names, with a debug selector health-check.
 // @author       Vibe coded by Dan
