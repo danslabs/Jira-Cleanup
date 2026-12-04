@@ -26,7 +26,14 @@ Runs on any `https://*.atlassian.net/*` site.
 
 ## Turning items on or off
 
-Click the Tampermonkey icon on any Jira page, then click an item under **Jira Cleanup** to toggle it. Choices are saved per browser and survive script updates.
+Click the Tampermonkey icon on any Jira page. Under **Jira Cleanup**, items are grouped:
+
+- **Top buttons** - Agents, Automation, Improve Task
+- **Layout tweaks** - status button position, auto-load comments
+- **Main column & Activity** - Tempo panel, Agent sessions, Slack and Worklogs tabs
+- **Sidebar** - Development, CucumberStudio, Tempo, Structure, Slack, BigPicture
+
+Click a group to open it (one at a time), then click an item to toggle it. Each group header shows how many items are hidden. Choices are saved per browser and survive script updates.
 
 To change the defaults instead, edit the `settings` object at the top of the script (`hide: true` / `hide: false`).
 

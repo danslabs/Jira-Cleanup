@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Jira Cleanup
 // @namespace    https://github.com/danslabs
-// @version      2026-12-04.6
+// @version      2026-12-04.7
 // @description  Hides clutter on Jira Cloud issue pages: Agents, Automation (lightning bolt) and Improve Task buttons, Tempo panel and Worklogs tab, Agent sessions, CucumberStudio field, Slack tab, and the Development / Tempo / Structure / Slack / BigPicture sidebar groups. Optionally moves the status button up into the top row once the buttons beside it are hidden, and auto-loads more comments as you scroll (infinite scroll). Every item can be switched on or off from the Tampermonkey menu (saved per browser), with defaults in the settings object. Uses data-testid attributes and heading text rather than generated class names, with a debug selector health-check.
 // @author       Vibe coded by Dan
 // @match        https://*.atlassian.net/*
@@ -25,10 +25,12 @@
  *  HOW TO TURN ITEMS ON OR OFF
  *  ----------------------------
  *  Option 1 - Tampermonkey menu (recommended):
- *    Click the Tampermonkey icon on any Jira page, then click
- *    an item under "Jira Cleanup" to switch it between
- *    [HIDDEN] and [shown]. "Hide all" / "Show all" are at the
- *    bottom. Your choices are saved and survive script updates.
+ *    Click the Tampermonkey icon on any Jira page. Items are
+ *    in four collapsible groups (Top buttons, Layout tweaks,
+ *    Main column & Activity, Sidebar). Click a group to open
+ *    it, then click an item to switch it between [HIDDEN] and
+ *    [shown]. "Hide all" / "Show all" are at the bottom. Your
+ *    choices are saved and survive script updates.
  *
  *  Option 2 - edit the defaults:
  *    Each item has an entry in the `settings` object below.
@@ -93,6 +95,9 @@
  *
  *  CHANGELOG
  *  ----------
+ *  2026-12-04.7 - Tampermonkey menu is now four collapsible groups
+ *                 (one open at a time) with an on/off count in
+ *                 each header, instead of one long list.
  *  2026-12-04.6 - autoLoadComments no longer stalls: if a click is
  *                 skipped, or Jira keeps the same button on screen
  *                 after loading, it re-checks every second (up to
@@ -167,7 +172,7 @@
 
     // The "Development" group in the sidebar (branches, commits,
     // "Connect development tools", "Open in coding tool").
-    sidebarDevelopment: { hide: true, label: 'Development group (sidebar)' },
+    sidebarDevelopment: { hide: true, label: 'Development group' },
 
     // The big Tempo block under "Linked work items" in the main column.
     // Often just an empty box with a loading spinner.
@@ -177,7 +182,7 @@
     agentSessions: { hide: true, label: 'Agent sessions' },
 
     // The "CucumberStudio scenarios" field in the Details sidebar.
-    cucumberField: { hide: true, label: 'CucumberStudio field (sidebar)' },
+    cucumberField: { hide: true, label: 'CucumberStudio field' },
 
     // The "Slack" tab in the Activity section.
     slackTab: { hide: true, label: 'Slack tab (Activity)' },
@@ -186,10 +191,10 @@
     worklogsTab: { hide: true, label: 'Worklogs tab (Activity, Tempo)' },
 
     // Collapsible add-on groups at the bottom of the right-hand sidebar.
-    sidebarTempo: { hide: true, label: 'Tempo group (sidebar)' },
-    sidebarStructure: { hide: true, label: 'Structure group (sidebar)' },
-    sidebarSlack: { hide: true, label: 'Slack group (sidebar)' },
-    sidebarBigPicture: { hide: true, label: 'BigPicture group (sidebar)' },
+    sidebarTempo: { hide: true, label: 'Tempo group' },
+    sidebarStructure: { hide: true, label: 'Structure group' },
+    sidebarSlack: { hide: true, label: 'Slack group' },
+    sidebarBigPicture: { hide: true, label: 'BigPicture group' },
   };
 
   /*=============================================*
@@ -479,9 +484,41 @@
   }
 
   /*=============================================*
-   *   Tampermonkey menu - one toggle per item   *
+   *   Tampermonkey menu - collapsible groups    *
+   *   The menu only supports plain text items,  *
+   *   so each group header is a clickable item  *
+   *   that shows or hides its toggles. Only one *
+   *   group is open at a time.                  *
    *==============================================*/
+  const menuGroups = [
+    { id: 'buttons', label: 'Top buttons', keys: ['agentsButton', 'automationButton', 'improveTaskButton'] },
+    { id: 'layout', label: 'Layout tweaks', keys: ['statusInTopRow', 'autoLoadComments'] },
+    { id: 'main', label: 'Main column & Activity', keys: ['tempoPanel', 'agentSessions', 'slackTab', 'worklogsTab'] },
+    {
+      id: 'sidebar', label: 'Sidebar',
+      keys: ['sidebarDevelopment', 'cucumberField', 'sidebarTempo', 'sidebarStructure', 'sidebarSlack', 'sidebarBigPicture'],
+    },
+  ];
+
   let menuIds = [];
+  let openGroup = hasGM ? GM_getValue('menu_open_group', null) : null;
+
+  function itemState(key) {
+    return settings[key].tweak
+      ? (isHidden(key) ? 'ON' : 'off')
+      : (isHidden(key) ? 'HIDDEN' : 'shown');
+  }
+
+  // Header summary, e.g. "4/6 hidden" or "2/2 on".
+  function groupSummary(group) {
+    const active = group.keys.filter(isHidden).length;
+    const word = group.keys.every((k) => settings[k].tweak) ? 'on' : 'hidden';
+    return `${active}/${group.keys.length} ${word}`;
+  }
+
+  function addMenuItem(text, onClick) {
+    menuIds.push(GM_registerMenuCommand(text, onClick, { autoClose: false }));
+  }
 
   function buildMenu() {
     if (!hasMenu) return;
@@ -490,23 +527,24 @@
     }
     menuIds = [];
 
-    for (const key of menuKeys()) {
-      const state = settings[key].tweak
-        ? (isHidden(key) ? 'ON' : 'off')
-        : (isHidden(key) ? 'HIDDEN' : 'shown');
-      menuIds.push(GM_registerMenuCommand(`[${state}] ${settings[key].label}`, () => {
-        setHidden(key, !isHidden(key));
-        refresh();
-      }, { autoClose: false }));
+    for (const group of menuGroups) {
+      const isOpen = openGroup === group.id;
+      addMenuItem(`${isOpen ? '▾' : '▸'} ${group.label} (${groupSummary(group)})`, () => {
+        openGroup = isOpen ? null : group.id;
+        if (hasGM) GM_setValue('menu_open_group', openGroup);
+        buildMenu();
+      });
+      if (!isOpen) continue;
+      for (const key of group.keys) {
+        addMenuItem(`      [${itemState(key)}] ${settings[key].label}`, () => {
+          setHidden(key, !isHidden(key));
+          refresh();
+        });
+      }
     }
 
-    menuIds.push(GM_registerMenuCommand('Hide all', () => setAll(true), { autoClose: false }));
-    menuIds.push(GM_registerMenuCommand('Show all', () => setAll(false), { autoClose: false }));
-  }
-
-  // Every settings item except debug, in settings order.
-  function menuKeys() {
-    return Object.keys(settings).filter((key) => key !== 'debug');
+    addMenuItem('Hide all', () => setAll(true));
+    addMenuItem('Show all', () => setAll(false));
   }
 
   // "Hide all" / "Show all" only touch hide items, not layout tweaks.
@@ -575,4 +613,4 @@
     }, 3000);
   }
 
-})();
+})();
