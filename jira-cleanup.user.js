@@ -85,8 +85,9 @@
  *
  *  LAYOUT TWEAKS
  *  --------------
- *  statusInTopRow and autoLoadComments are not hides. It shows as [ON] / [off] in
- *  the menu and is left alone by "Hide all" / "Show all".
+ *  statusInTopRow and autoLoadComments are not hides. They show
+ *  as [ON] / [off] in the menu and are left alone by
+ *  "Hide all" / "Show all".
  *
  * ============================================================
  *
