@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         Jira Cleanup
 // @namespace    https://github.com/danslabs
-// @version      2026-12-04.7
+// @version      2026-12-04.8
 // @description  Hides clutter on Jira Cloud issue pages: Agents, Automation (lightning bolt) and Improve Task buttons, Tempo panel and Worklogs tab, Agent sessions, CucumberStudio field, Slack tab, and the Development / Tempo / Structure / Slack / BigPicture sidebar groups. Optionally moves the status button up into the top row once the buttons beside it are hidden, and auto-loads more comments as you scroll (infinite scroll). Every item can be switched on or off from the Tampermonkey menu (saved per browser), with defaults in the settings object. Uses data-testid attributes and heading text rather than generated class names, with a debug selector health-check.
 // @author       Vibe coded by Dan
 // @match        https://*.atlassian.net/*
-// @icon         https://www.google.com/s2/favicons?sz=64&domain=atlassian.net
+// @icon         https://raw.githubusercontent.com/danslabs/Jira-Cleanup/main/assets/icon.png
 // @updateURL    https://raw.githubusercontent.com/danslabs/Jira-Cleanup/main/jira-cleanup.user.js
 // @downloadURL  https://raw.githubusercontent.com/danslabs/Jira-Cleanup/main/jira-cleanup.user.js
 // @run-at       document-start
@@ -95,6 +95,10 @@
  *
  *  CHANGELOG
  *  ----------
+ *  2026-12-04.8 - Changelog here trimmed to the last 3 entries;
+ *                 full history is in CHANGELOG.md. @icon now
+ *                 loads from this repo, not Google's favicon
+ *                 service.
  *  2026-12-04.7 - Tampermonkey menu is now four collapsible groups
  *                 (one open at a time) with an on/off count in
  *                 each header, instead of one long list.
@@ -104,35 +108,8 @@
  *                 10 times) instead of waiting for you to scroll.
  *                 Added @updateURL / @downloadURL for auto-updates
  *                 and set @namespace to the GitHub profile.
- *  2026-12-04.5 - Added autoLoadComments tweak: the "Show more
- *                 comments" button in Activity is clicked for you
- *                 as it scrolls near the screen, so comments load
- *                 like an infinite scroll. On by default.
- *  2026-12-04.4 - Added statusInTopRow layout tweak: once Agents,
- *                 Automation and Improve Task are gone, the status
- *                 button moves up into the row with the watch /
- *                 share / more buttons. Only kicks in when nothing
- *                 else is left beside the status button, and the
- *                 shift is measured live rather than hard-coded.
- *                 On by default. Menu shows [ON] / [off] for it.
- *  2026-12-04.3 - Added toggles for the Agents button, the
- *                 Automation (lightning bolt) button, the Improve
- *                 Task button and the Development sidebar group.
- *                 All hidden by default.
- *  2026-12-04.2 - Now runs on any *.atlassian.net site. Added a
- *                 settings object with defaults, header docs,
- *                 changelog, and debug mode with a selector
- *                 health-check. Dropped GM_addStyle
- *                 in favour of a plain <style> tag. Menu toggles
- *                 fall back to the settings defaults if the
- *                 userscript manager has no GM_* menu support.
- *                 Slack and Worklogs tabs are separate toggles.
- *  2026-12-04.1 - First version. Hides Tempo panel, Agent sessions,
- *                 CucumberStudio field, Slack + Worklogs activity
- *                 tabs, and the Tempo / Structure / Slack /
- *                 BigPicture sidebar groups. Per-item toggles in
- *                 the Tampermonkey menu, all hidden by default.
- *                 Confirmed against live Jira Cloud issue pages.
+ *  Older entries: see CHANGELOG.md in the GitHub repo:
+ *  https://github.com/danslabs/Jira-Cleanup/blob/main/CHANGELOG.md
  *
  * ============================================================
  */
