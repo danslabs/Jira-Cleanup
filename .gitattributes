@@ -1,0 +1,12 @@
+# Normalise line endings so edits on any OS do not rewrite whole files.
+* text=auto
+
+# The userscript has always used Windows line endings - keep it that way.
+*.user.js text eol=crlf
+
+# Docs and config use Unix line endings.
+*.md text eol=lf
+.gitattributes text eol=lf
+
+# Binary assets - never touch.
+*.png binary
