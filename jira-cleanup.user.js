@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Jira Cleanup
 // @namespace    https://github.com/danslabs
-// @version      2026-12-04.8
-// @description  Hides clutter on Jira Cloud issue pages: Agents, Automation (lightning bolt) and Improve Task buttons, Tempo panel and Worklogs tab, Agent sessions, CucumberStudio field, Slack tab, and the Development / Tempo / Structure / Slack / BigPicture sidebar groups. Optionally moves the status button up into the top row once the buttons beside it are hidden, and auto-loads more comments as you scroll (infinite scroll). Every item can be switched on or off from the Tampermonkey menu (saved per browser), with defaults in the settings object. Uses data-testid attributes and heading text rather than generated class names, with a debug selector health-check.
+// @version      2026-12-04.9
+// @description  Hides clutter on Jira Cloud issue pages: App actions (hexagon) button under the title, Agents, Automation (lightning bolt) and Improve Task buttons, Tempo panel and Worklogs tab, Agent sessions, CucumberStudio field, Slack tab, and the Development / Tempo / Structure / Slack / BigPicture sidebar groups. Optionally moves the status button up into the top row once the buttons beside it are hidden, and auto-loads more comments as you scroll (infinite scroll). Every item can be switched on or off from the Tampermonkey menu (saved per browser), with defaults in the settings object. Uses data-testid attributes and heading text rather than generated class names, with a debug selector health-check.
 // @author       Vibe coded by Dan
 // @match        https://*.atlassian.net/*
 // @icon         https://raw.githubusercontent.com/danslabs/Jira-Cleanup/main/assets/icon.png
@@ -95,6 +95,9 @@
  *
  *  CHANGELOG
  *  ----------
+ *  2026-12-04.9 - Added a toggle for the App actions (hexagon)
+ *                 button under the issue title. Hidden by default,
+ *                 in the Main column & Activity menu group.
  *  2026-12-04.8 - Changelog here trimmed to the last 3 entries;
  *                 full history is in CHANGELOG.md. @icon now
  *                 loads from this repo, not Google's favicon
@@ -102,12 +105,6 @@
  *  2026-12-04.7 - Tampermonkey menu is now four collapsible groups
  *                 (one open at a time) with an on/off count in
  *                 each header, instead of one long list.
- *  2026-12-04.6 - autoLoadComments no longer stalls: if a click is
- *                 skipped, or Jira keeps the same button on screen
- *                 after loading, it re-checks every second (up to
- *                 10 times) instead of waiting for you to scroll.
- *                 Added @updateURL / @downloadURL for auto-updates
- *                 and set @namespace to the GitHub profile.
  *  Older entries: see CHANGELOG.md in the GitHub repo:
  *  https://github.com/danslabs/Jira-Cleanup/blob/main/CHANGELOG.md
  *
@@ -150,6 +147,10 @@
     // The "Development" group in the sidebar (branches, commits,
     // "Connect development tools", "Open in coding tool").
     sidebarDevelopment: { hide: true, label: 'Development group' },
+
+    // The hexagon "View app actions" button under the issue title,
+    // between the + (add) and Summarise buttons.
+    appActionsButton: { hide: true, label: 'App actions button (under title)' },
 
     // The big Tempo block under "Linked work items" in the main column.
     // Often just an empty box with a loading spinner.
@@ -238,6 +239,15 @@
         '[data-testid*="context-group.container.development" i]',
       ],
       find: (sels) => all(sels),
+    },
+
+    // Hide the button's wrapper so the + and Summarise buttons close up.
+    appActionsButton: {
+      selectors: [
+        '[data-testid="issue-view-foundation.quick-add.quick-add-items-compact.apps-button-dropdown--trigger"]',
+        '[data-testid*="quick-add"][data-testid*="apps-button" i]',
+      ],
+      find: (sels) => all(sels).filter((el) => el.tagName === 'BUTTON').map((el) => el.parentElement),
     },
 
     // The panel itself has a stable testid; hide its parent so the
@@ -470,7 +480,7 @@
   const menuGroups = [
     { id: 'buttons', label: 'Top buttons', keys: ['agentsButton', 'automationButton', 'improveTaskButton'] },
     { id: 'layout', label: 'Layout tweaks', keys: ['statusInTopRow', 'autoLoadComments'] },
-    { id: 'main', label: 'Main column & Activity', keys: ['tempoPanel', 'agentSessions', 'slackTab', 'worklogsTab'] },
+    { id: 'main', label: 'Main column & Activity', keys: ['appActionsButton', 'tempoPanel', 'agentSessions', 'slackTab', 'worklogsTab'] },
     {
       id: 'sidebar', label: 'Sidebar',
       keys: ['sidebarDevelopment', 'cucumberField', 'sidebarTempo', 'sidebarStructure', 'sidebarSlack', 'sidebarBigPicture'],
@@ -590,4 +600,4 @@
     }, 3000);
   }
 
-})();
+})();

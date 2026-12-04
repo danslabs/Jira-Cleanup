@@ -4,6 +4,10 @@ All notable changes to Jira Cleanup. Versions are `YYYY-MM-DD.N` and match `@ver
 
 The script header keeps only the last 3 entries. This file has the full history.
 
+## 2026-12-04.9
+
+- Added a toggle for the App actions (hexagon) button under the issue title. Hidden by default, in the Main column & Activity menu group.
+
 ## 2026-12-04.8
 
 - Changelog in the script header trimmed to the last 3 entries; full history moved here.

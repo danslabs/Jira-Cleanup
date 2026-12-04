@@ -7,6 +7,7 @@ A Tampermonkey userscript that hides clutter on Jira Cloud issue pages.
 
 ## What it hides
 
+- App actions (hexagon) button under the issue title
 - Agents, Automation (lightning bolt) and Improve Task buttons
 - Tempo panel and Worklogs tab
 - Agent sessions block
@@ -49,7 +50,7 @@ Click the Tampermonkey icon on any Jira page. Under **Jira Cleanup**, items are 
 
 - **Top buttons** - Agents, Automation, Improve Task
 - **Layout tweaks** - status button position, auto-load comments
-- **Main column & Activity** - Tempo panel, Agent sessions, Slack and Worklogs tabs
+- **Main column & Activity** - App actions button, Tempo panel, Agent sessions, Slack and Worklogs tabs
 - **Sidebar** - Development, CucumberStudio, Tempo, Structure, Slack, BigPicture
 
 Click a group to open it (one at a time), then click an item to toggle it. Each group header shows how many items are hidden. Choices are saved per browser and survive script updates.
