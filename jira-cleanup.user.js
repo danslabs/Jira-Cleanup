@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Jira Cleanup
 // @namespace    https://github.com/danslabs
-// @version      2026-12-04.5
+// @version      2026-12-04.6
 // @description  Hides clutter on Jira Cloud issue pages: Agents, Automation (lightning bolt) and Improve Task buttons, Tempo panel and Worklogs tab, Agent sessions, CucumberStudio field, Slack tab, and the Development / Tempo / Structure / Slack / BigPicture sidebar groups. Optionally moves the status button up into the top row once the buttons beside it are hidden, and auto-loads more comments as you scroll (infinite scroll). Every item can be switched on or off from the Tampermonkey menu (saved per browser), with defaults in the settings object. Uses data-testid attributes and heading text rather than generated class names, with a debug selector health-check.
 // @author       Vibe coded by Dan
 // @match        https://*.atlassian.net/*
@@ -93,6 +93,12 @@
  *
  *  CHANGELOG
  *  ----------
+ *  2026-12-04.6 - autoLoadComments no longer stalls: if a click is
+ *                 skipped, or Jira keeps the same button on screen
+ *                 after loading, it re-checks every second (up to
+ *                 10 times) instead of waiting for you to scroll.
+ *                 Added @updateURL / @downloadURL for auto-updates
+ *                 and set @namespace to the GitHub profile.
  *  2026-12-04.5 - Added autoLoadComments tweak: the "Show more
  *                 comments" button in Activity is clicked for you
  *                 as it scrolls near the screen, so comments load
@@ -419,22 +425,50 @@
    *   An IntersectionObserver clicks the        *
    *   "Show more comments" button when it gets  *
    *   within 600px of the bottom of the screen. *
+   *   After each click (or skipped click) it    *
+   *   re-checks once a second, because the      *
+   *   observer only fires when visibility       *
+   *   changes - not when Jira reuses the same   *
+   *   button that is still on screen.           *
    *==============================================*/
+  const LOAD_MARGIN = 600;   // px below the screen to start loading
+  const LOAD_GAP = 800;      // ms between clicks, lets a load finish
+  const RECHECK_MS = 1000;   // ms before re-checking the button
+  const MAX_RECHECKS = 10;   // stop polling a stuck button after this
+
   let lastLoadClick = 0;
+  let recheckTimer = 0;
   const watchedButtons = new WeakSet();
 
-  const loadMoreObserver = new IntersectionObserver((entries) => {
-    if (!isHidden('autoLoadComments')) return;
-    for (const entry of entries) {
-      const btn = entry.target;
-      if (!entry.isIntersecting || !btn.isConnected) continue;
-      if (btn.disabled || btn.getAttribute('aria-busy') === 'true') continue;
-      if (Date.now() - lastLoadClick < 800) continue; // let the last load finish
-      lastLoadClick = Date.now();
-      btn.click();
-      if (settings.debug?.enabled) console.info('[Jira Cleanup] Loaded more comments');
+  function nearScreen(btn) {
+    const r = btn.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight + LOAD_MARGIN;
+  }
+
+  function scheduleRecheck(btn, attempt) {
+    clearTimeout(recheckTimer);
+    if (attempt >= MAX_RECHECKS) return;
+    recheckTimer = setTimeout(() => tryLoadMore(btn, attempt + 1), RECHECK_MS);
+  }
+
+  function tryLoadMore(btn, attempt = 0) {
+    if (!isHidden('autoLoadComments') || !btn.isConnected || !nearScreen(btn)) return;
+    const busy = btn.disabled || btn.getAttribute('aria-busy') === 'true';
+    if (busy || Date.now() - lastLoadClick < LOAD_GAP) {
+      scheduleRecheck(btn, attempt); // try again shortly instead of giving up
+      return;
     }
-  }, { rootMargin: '0px 0px 600px 0px' });
+    lastLoadClick = Date.now();
+    btn.click();
+    if (settings.debug?.enabled) console.info('[Jira Cleanup] Loaded more comments');
+    scheduleRecheck(btn, attempt); // same button still on screen? keep going
+  }
+
+  const loadMoreObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) tryLoadMore(entry.target);
+    }
+  }, { rootMargin: `0px 0px ${LOAD_MARGIN}px 0px` });
 
   function watchLoadMore() {
     document.querySelectorAll(LOAD_MORE_BUTTON).forEach((btn) => {
